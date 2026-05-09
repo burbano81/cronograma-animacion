@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma de Animación | 34 Capítulos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface-light: #1a1a25;
+            --border: #2a2a3a;
+            --text: #e2e2e8;
+            --text-muted: #8a8a9a;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --accent-dark: #d97706;
+            --success: #10b981;
+            --success-light: #34d399;
+            --danger: #ef4444;
+            --gradient-1: #f59e0b;
+            --gradient-2: #ec4899;
+            --gradient-3: #8b5cf6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-mesh {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--accent-light);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .deadline-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            margin-top: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .deadline-icon {
+            font-size: 1.5rem;
+        }
+
+        .deadline-text {
+            text-align: left;
+        }
+
+        .deadline-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .deadline-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.4);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 20px rgba(245, 158, 11, 0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gradient-1), var(--gradient-2), var(--gradient-3));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-icon {
+            font-size: 1.75rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value.accent {
+            background: linear-gradient(135deg, var(--accent-light), var(--gradient-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-value.success {
+            background: linear-gradient(135deg, var(--success-light), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .progress-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .progress-percent {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 16px;
+            background: var(--bg);
+            border-radius: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gradient-1), var(--gradient-2), var(--gradient-3));
+            border-radius: 100px;
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Timeline */
+        .timeline-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .timeline-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        .week-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.75rem 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .week-card:hover {
+            transform: translateX(8px);
+            border-color: rgba(245, 158, 11, 0.5);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+        }
+
+        .week-card.completed {
+            border-color: var(--success);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), var(--surface));
+        }
+
+        .week-card.completed .week-number,
+        .week-card.completed .week-date {
+            color: var(--success-light);
+        }
+
+        .week-card.active {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), var(--surface));
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.15);
+        }
+
+        .week-indicator {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--gradient-1), var(--gradient-2));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .week-card:hover .week-indicator,
+        .week-card.active .week-indicator,
+        .week-card.completed .week-indicator {
+            opacity: 1;
+        }
+
+        .week-card.completed .week-indicator {
+            background: linear-gradient(180deg, var(--success), var(--success-light));
+        }
+
+        .week-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .week-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .week-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-light);
+            min-width: 90px;
+        }
+
+        .week-date {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .week-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-light);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-active {
+            background: rgba(245, 158, 11, 0.25);
+            color: var(--accent-light);
+            border: 1px solid var(--accent);
+            animation: pulse-soft 2s infinite;
+        }
+
+        .status-done {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-light);
+            border: 1px solid var(--success);
+        }
+
+        .chapters-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-left: 0;
+        }
+
+        .chapter-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            padding: 0.6rem 1rem;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .chapter-pill:hover {
+            transform: scale(1.1);
+            border-color: var(--accent);
+            color: var(--accent-light);
+            box-shadow: 0 5px 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .chapter-pill.done {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--success);
+            color: var(--success-light);
+        }
+
+        .chapter-pill.done::after {
+            content: '✓';
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--success);
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .week-card.completed .chapter-pill {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: var(--success-light);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 3rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease-out 0.8s both;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.9rem 1.75rem;
+            border-radius: 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-light);
+            border-color: var(--text-muted);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            animation: fadeIn 1s ease-out 1s both;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 1.5rem 1rem 3rem; }
+            .progress-section { padding: 1.5rem; }
+            .week-card { padding: 1.25rem 1.5rem; }
+            .week-header { flex-direction: column; align-items: flex-start; }
+            .deadline-box { flex-direction: column; text-align: center; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .btn { justify-content: center; }
+        }
+
+        /* Print styles */
+        @media print {
+            body { background: #fff; color: #000; }
+            .bg-mesh { display: none; }
+            .btn, .week-card { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+
+    <div class="container">
+        <header>
+            <div class="badge">Proyecto en curso</div>
+            <h1>Cronograma de Producción</h1>
+            <p class="subtitle">Serie animada de 34 capítulos · Planificación semanal hasta entrega final</p>
+
+            <div class="deadline-box">
+                <span class="deadline-icon">🎯</span>
+                <div class="deadline-text">
+                    <div class="deadline-label">Fecha límite de entrega</div>
+                    <div class="deadline-value">26 de Junio, 2026</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">✅</span>
+                <div class="stat-value success" id="stat-completed">11</div>
+                <div class="stat-label">Capítulos completados</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📋</span>
+                <div class="stat-value accent" id="stat-remaining">23</div>
+                <div class="stat-label">Capítulos restantes</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📊</span>
+                <div class="stat-value" id="stat-percent">32%</div>
+                <div class="stat-label">Progreso total</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">⏱️</span>
+                <div class="stat-value accent" id="stat-days">49</div>
+                <div class="stat-label">Días restantes</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🚀</span>
+                <div class="stat-value" id="stat-pace">3.3</div>
+                <div class="stat-label">Promedio caps/semana</div>
+            </div>
+        </div>
+
+        <!-- Main Progress -->
+        <div class="progress-section">
+            <div class="progress-header">
+                <span class="progress-title">Avance General del Proyecto</span>
+                <span class="progress-percent" id="main-percent">32.4%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="main-progress" data-width="32.4"></div>
+            </div>
+            <div class="progress-info">
+                <span>Capítulo 11 de 34 completado</span>
+                <span id="progress-fraction">11 / 34</span>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div style="margin-bottom: 1rem;">
+            <h2 class="timeline-title">📅 Línea de Tiempo Semanal</h2>
+            <p class="timeline-subtitle">Haz clic en cualquier semana o capítulo para marcarlo como completado</p>
+        </div>
+
+        <div class="timeline" id="timeline">
+            <!-- Weeks generated by JS -->
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="resetProgress()">↺ Resetear progreso</button>
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Guardar / Imprimir</button>
+        </div>
+
+        <footer>
+            <p>Cronograma generado el 8 de mayo de 2026 · 7 semanas de producción restantes</p>
+            <p style="margin-top: 0.5rem; font-size: 0.8rem; opacity: 0.7;">Haz clic en las semanas y capítulos para actualizar el estado del proyecto en tiempo real</p>
+        </footer>
+    </div>
+
+    <script>
+        const PROJECT = {
+            totalChapters: 34,
+            currentChapter: 11,
+            deadline: '2026-06-26',
+            weeks: [
+                { num: 1, start: '09/05', end: '15/05', chapters: [12, 13, 14], count: 3 },
+                { num: 2, start: '16/05', end: '22/05', chapters: [15, 16, 17], count: 3 },
+                { num: 3, start: '23/05', end: '29/05', chapters: [18, 19, 20], count: 3 },
+                { num: 4, start: '30/05', end: '05/06', chapters: [21, 22, 23], count: 3 },
+                { num: 5, start: '06/06', end: '12/06', chapters: [24, 25, 26], count: 3 },
+                { num: 6, start: '13/06', end: '19/06', chapters: [27, 28, 29, 30], count: 4 },
+                { num: 7, start: '20/06', end: '26/06', chapters: [31, 32, 33, 34], count: 4 }
+            ]
+        };
+
+        // Load saved state
+        let completedChapters = JSON.parse(localStorage.getItem('completedChapters') || '[]');
+        let completedWeeks = JSON.parse(localStorage.getItem('completedWeeks') || '[]');
+
+        function saveState() {
+            localStorage.setItem('completedChapters', JSON.stringify(completedChapters));
+            localStorage.setItem('completedWeeks', JSON.stringify(completedWeeks));
+        }
+
+        function isChapterDone(ch) {
+            return ch <= PROJECT.currentChapter || completedChapters.includes(ch);
+        }
+
+        function isWeekDone(week) {
+            return week.chapters.every(ch => isChapterDone(ch)) || completedWeeks.includes(week.num);
+        }
+
+        function isWeekActive(week) {
+            const today = new Date('2026-05-08'); // Reference date
+            const weekStart = new Date(2026, 4, parseInt(week.start.split('/')[0]));
+            const weekEnd = new Date(2026, 4, parseInt(week.end.split('/')[0]));
+            if (weekEnd < weekStart) weekEnd.setMonth(weekEnd.getMonth() + 1);
+            return today >= weekStart && today <= weekEnd;
+        }
+
+        function toggleChapter(ch, event) {
+            event.stopPropagation();
+            if (ch <= PROJECT.currentChapter) return; // Already done
+
+            if (completedChapters.includes(ch)) {
+                completedChapters = completedChapters.filter(c => c !== ch);
+            } else {
+                completedChapters.push(ch);
+                completedChapters.sort((a,b) => a-b);
+            }
+            saveState();
+            render();
+        }
+
+        function toggleWeek(weekNum, event) {
+            const week = PROJECT.weeks.find(w => w.num === weekNum);
+
+            if (completedWeeks.includes(weekNum)) {
+                completedWeeks = completedWeeks.filter(w => w !== weekNum);
+                // Also uncomplete chapters in this week that aren't base completed
+                completedChapters = completedChapters.filter(ch => ch <= PROJECT.currentChapter || !week.chapters.includes(ch));
+            } else {
+                completedWeeks.push(weekNum);
+                completedWeeks.sort((a,b) => a-b);
+                // Complete all chapters in this week
+                week.chapters.forEach(ch => {
+                    if (!completedChapters.includes(ch) && ch > PROJECT.currentChapter) {
+                        completedChapters.push(ch);
+                    }
+                });
+                completedChapters.sort((a,b) => a-b);
+            }
+            saveState();
+            render();
+        }
+
+        function resetProgress() {
+            if (confirm('¿Resetear todo el progreso guardado? Los capítulos 1-11 seguirán marcados como base.')) {
+                completedChapters = [];
+                completedWeeks = [];
+                saveState();
+                render();
+            }
+        }
+
+        function updateStats() {
+            const done = PROJECT.currentChapter + completedChapters.filter(ch => ch > PROJECT.currentChapter).length;
+            const remaining = PROJECT.totalChapters - done;
+            const percent = ((done / PROJECT.totalChapters) * 100).toFixed(1);
+
+            document.getElementById('stat-completed').textContent = done;
+            document.getElementById('stat-remaining').textContent = remaining;
+            document.getElementById('stat-percent').textContent = Math.round(percent) + '%';
+            document.getElementById('main-percent').textContent = percent + '%';
+            document.getElementById('progress-fraction').textContent = done + ' / ' + PROJECT.totalChapters;
+
+            const bar = document.getElementById('main-progress');
+            bar.style.width = percent + '%';
+            bar.setAttribute('data-width', percent);
+        }
+
+        function render() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            PROJECT.weeks.forEach(week => {
+                const done = isWeekDone(week);
+                const active = isWeekActive(week);
+
+                const card = document.createElement('div');
+                card.className = `week-card ${done ? 'completed' : ''} ${active ? 'active' : ''}`;
+                card.onclick = (e) => toggleWeek(week.num, e);
+
+                let statusClass = done ? 'status-done' : (active ? 'status-active' : 'status-pending');
+                let statusText = done ? 'Completada ✓' : (active ? 'En curso ●' : 'Pendiente');
+
+                let chaptersHTML = week.chapters.map(ch => {
+                    const chDone = isChapterDone(ch);
+                    return `<span class="chapter-pill ${chDone ? 'done' : ''}" onclick="toggleChapter(${ch}, event)">Cap. ${ch}</span>`;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="week-indicator"></div>
+                    <div class="week-header">
+                        <div class="week-meta">
+                            <span class="week-number">Semana ${week.num}</span>
+                            <span class="week-date">${week.start} – ${week.end}</span>
+                        </div>
+                        <span class="week-status ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="chapters-row">
+                        ${chaptersHTML}
+                    </div>
+                `;
+
+                timeline.appendChild(card);
+            });
+
+            updateStats();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+            // Trigger progress animation after a brief delay
+            setTimeout(() => {
+                const bar = document.getElementById('main-progress');
+                bar.style.width = bar.getAttribute('data-width') + '%';
+            }, 300);
+        });
+    </script>
+</body>
+</html>
